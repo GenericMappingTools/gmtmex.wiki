@@ -112,13 +112,13 @@ The interaction is done via the MEX-function __gmt__.  This function is invoked 
 
 	[output objects] = gmt(modulename, optionstring[, input objects]);
 
-where __modulename__ is a string with the name of a GMT module (e.g., 'surface', 'grdimage', 'psmeca', or even a custom extension), while the __optionstring__ is a text string with the options passed to this module.  If the module requires data inputs from the MATLAB environment, then these are provided as optional comma-separated arguments following the option string. Should the module produce output(s) then these are captured in standard MATLAB parlance by assigning the result of gmt to one or more comma-separated variables. Some modules do not require an option string or input objects, or neither, and some modules do not produce any output objects.
+where _modulename_ is a string with the name of a GMT module (e.g., 'surface', 'grdimage', 'psmeca', or even a custom extension), while the _optionstring_ is a text string with the options passed to this module.  If the module requires data inputs from the MATLAB environment, then these are provided as optional comma-separated arguments following the option string. Should the module produce output(s) then these are captured in standard MATLAB parlance by assigning the result of gmt to one or more comma-separated variables. Some modules do not require an option string or input objects, or neither, and some modules do not produce any output objects.
 
-In addition, it can also use two i/o modules that are irrelevant on the command line: the __read__ and __write__ modules.  These modules allow the toolbox to import and export any of the GMT data types to and from external files. For instance, to import a grid from the file relief.nc we run
+In addition, it can also use two i/o modules that are irrelevant on the command line: the _read_ and _write_ modules.  These modules allow the toolbox to import and export any of the GMT data types to and from external files. For instance, to import a grid from the file relief.nc we run
 
 	G = gmt('read', '-Tg relief.nc');
 
-We use the -T option to specify grid (g), image (i), PostScript (p), color palette (c), dataset (d) or textset (t).  Results kept in MATLAB can be written out at any time via the write module, e.g., to save the grid Z to a file we use
+We use the **-T** option to specify grid (g), image (i), PostScript (p), color palette (c), dataset (d) or textset (t).  Results kept in MATLAB can be written out at any time via the write module, e.g., to save the grid Z to a file we use
 
 	gmt('write', 'model_surface.nc', Z);
 
@@ -144,9 +144,9 @@ Here, the result of gridding Cartesian data (-D1) within the specified region (a
 
 	bathy = gmt('greenspline', '-R-50/300/200/600 -I5 -D1 -St0.3', depths);
 
-Note that -G is no longer specified among the options.  In this case the toolbox uses the GMT API to determine that the __primary__ output of __greenspline__ is a grid and that this is specified via the -G option.  If no such option is given (or given without specifying a filename), then we instead return the grid via memory, provided a left-side assignment is specified.  GMT only allows this behavior when called via an external API such as this toolbox: Not specifying the -G option on the command line would result in an error message.  However, it is perfectly fine to specify the option -Gbathy.nc in the toolbox – it simply means you are saving the result to a file instead of returning it to MATLAB.
+Note that -G is no longer specified among the options.  In this case the toolbox uses the GMT API to determine that the _primary_ output of __greenspline__ is a grid and that this is specified via the -G option.  If no such option is given (or given without specifying a filename), then we instead return the grid via memory, provided a left-side assignment is specified.  GMT only allows this behavior when called via an external API such as this toolbox: Not specifying the -G option on the command line would result in an error message.  However, it is perfectly fine to specify the option -Gbathy.nc in the toolbox – it simply means you are saving the result to a file instead of returning it to MATLAB.
 
-Some GMT modules can produce more than one output (here called a __secondary__ outputs) or can read more than one input type (i.e., secondary inputs). Secondary inputs or outputs are always specified by explicit module options on the command line, e.g., '-Fpolygon.txt'.  In these cases, the toolbox enforces the following rules: When a secondary input is passed as an object then we must specify the corresponding option flag but provide no file argument (e.g., just '-F' in the above case). Likewise, for secondary output we supply the option flag and add additional objects to the left-hand side of the assignment.  All secondary items, whether input or output, must appear after all primary items, and if more than one secondary item is given then their order must match the order of the corresponding options in __optionstring__.
+Some GMT modules can produce more than one output (here called a _secondary_ outputs) or can read more than one input type (i.e., secondary inputs). Secondary inputs or outputs are always specified by explicit module options on the command line, e.g., '-Fpolygon.txt'. In these cases, the toolbox enforces the following rules: When a secondary input is passed as an object then we must specify the corresponding option flag but provide no file argument (e.g., just '-F' in the above case). Likewise, for secondary output we supply the option flag and add additional objects to the left-hand side of the assignment.  All secondary items, whether input or output, must appear after all primary items, and if more than one secondary item is given then their order must match the order of the corresponding options in _optionstring_.
 
 Here are two examples contrasting the GMT command line versus GMT/MATLAB toolbox usage.  In the first example we wish to determine all the data points in the file all_points.txt that happen to be located inside the polygon specified in the file polygon.txt. On the command line this would be achieved by
 
@@ -167,14 +167,14 @@ where all_segments.txt are the input lines, closed.txt is the file that will hol
 	all = gmt('read', '-Td all_segments.txt');
 	[rest, closed] = gmt('connect', '-T0.1 -C', all);
 
-Note the primary output (here __rest__) must be listed before any secondary outputs (here __closed__) in the left-hand side of the assignment.
+Note the primary output (here _rest_) must be listed before any secondary outputs (here _closed_) in the left-hand side of the assignment.
 
-So far, the toolbox has been able to understand where inputs and outputs objects should be inserted, provided we follow the rules introduced above. However, there are two situations where more information must be provided.  The first situation involves two GMT modules that allow complete freedom in how arguments are passed. These are __gmtmath__ and __grdmath__, our reverse polish notation calculators for tables and grids, respectively.  While the command-line versions require placement of arguments in the right order among the desired operators, the toolbox necessarily expects all inputs at the end of the function call. Hence we must assist the toolbox command by placing __markers__ where the input arguments should be used; the marker we chose is the question mark (?). We will demonstrate this need using an example of __grdmath__. Imagine that we have created two separate grids: kei.nc contains an evaluation of the radial z = bei(r) Kelvin-Bessel function (not available in MATLAB) while cos.nc contains a cylindrical undulation in the x-direction.  We create these two grids on the command line by
+So far, the toolbox has been able to understand where inputs and outputs objects should be inserted, provided we follow the rules introduced above. However, there are two situations where more information must be provided.  The first situation involves two GMT modules that allow complete freedom in how arguments are passed. These are __gmtmath__ and __grdmath__, our reverse polish notation calculators for tables and grids, respectively.  While the command-line versions require placement of arguments in the right order among the desired operators, the toolbox necessarily expects all inputs at the end of the function call. Hence we must assist the toolbox command by placing _markers_ where the input arguments should be used; the marker we chose is the question mark (?). We will demonstrate this need using an example of __grdmath__. Imagine that we have created two separate grids: kei.nc contains an evaluation of the radial z = bei(r) Kelvin-Bessel function (not available in MATLAB) while cos.nc contains a cylindrical undulation in the x-direction.  We create these two grids on the command line by
 
 	gmt grdmath -R-4/4/-4/4 -I256+ X Y HYPOT KEI = kei.nc
 	gmt grdmath -R -I256+ X COS = cos.nc
 
-Later, we decide we need __pi__ plus the product of these two grids, so we compute
+Later, we decide we need _pi_ plus the product of these two grids, so we compute
 
 	gmt grdmath kei.nc cos.nc MUL PI ADD = answer.nc
 
@@ -197,7 +197,7 @@ Of course, all these calculations could have been done at once with no input obj
 
 	gmt pscoast -Reurope.nc -JM5i –P -Baf -Gred > map.ps
 
-However, in the toolbox we cannot simply supply **-R** with no argument since that is already an established shorthand for selecting the __previously__ specified region. The solution is to supply **–R?**. Assuming our grid is called __europe__ then the toolbox command would become
+However, in the toolbox we cannot simply supply **-R** with no argument since that is already an established shorthand for selecting the _previously_ specified region. The solution is to supply **–R?**. Assuming our grid is called _europe_ then the toolbox command would become
 
 	map = gmt('pscoast', '-R? -JM5i -P -Baf -Gred', europe);
 
